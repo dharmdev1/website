@@ -1,0 +1,24 @@
+{
+  "heading": "Three skill sets, one workflow",
+  "intro": "Designing with code in mind and testing from day one saves weeks of rework.",
+  "groups": [
+    {
+      "role": "dev",
+      "title": "Developer",
+      "blurb": "Front end to back end, built to be maintained.",
+      "items": ["TypeScript", "React", "Next.js", "Node.js", "PostgreSQL", "REST and GraphQL", "Docker", "CI/CD"]
+    },
+    {
+      "role": "design",
+      "title": "Designer",
+      "blurb": "Interfaces that are clear first, then beautiful.",
+      "items": ["Figma", "UX research", "Wireframing", "Prototyping", "Design systems", "Accessibility", "Motion", "Branding"]
+    },
+    {
+      "role": "qa",
+      "title": "QA",
+      "blurb": "Test plans, automation and honest bug reports.",
+      "items": ["Playwright", "Cypress", "Postman", "Jest", "Test planning", "Exploratory testing", "Performance", "Jira"]
+    }
+  ]
+}

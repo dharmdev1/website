@@ -1,0 +1,197 @@
+{
+  "meta": {
+    "title": "Dharm Dev Chaudhary | Developer, Designer, QA",
+    "description": "Portfolio of Dharm Dev Chaudhary: full-stack developer, product designer and QA engineer.",
+    "language": "en"
+  },
+  "brand": {
+    "name": "Dharm Dev Chaudhary"
+  },
+  "nav": [
+    {
+      "label": "Work",
+      "href": "#work"
+    },
+    {
+      "label": "Skills",
+      "href": "#skills"
+    },
+    {
+      "label": "Experience",
+      "href": "#experience"
+    },
+    {
+      "label": "Contact",
+      "href": "#contact"
+    }
+  ],
+  "cta": {
+    "label": "Hire me",
+    "href": "#contact"
+  },
+  "layout": [
+    {
+      "id": "hero",
+      "enabled": true
+    },
+    {
+      "id": "work",
+      "enabled": true
+    },
+    {
+      "id": "skills",
+      "enabled": true
+    },
+    {
+      "id": "experience",
+      "enabled": true
+    },
+    {
+      "id": "contact",
+      "enabled": true
+    }
+  ],
+  "hero": {
+    "status": "Available for new projects",
+    "photo": {
+      "enabled": true,
+      "image": "",
+      "alt": "Portrait of Dharm Dev Chaudhary",
+      "size": "medium",
+      "shape": "circle"
+    },
+    "headline": [
+      {
+        "text": "I ",
+        "role": ""
+      },
+      {
+        "text": "build",
+        "role": "dev"
+      },
+      {
+        "text": " it, ",
+        "role": ""
+      },
+      {
+        "text": "design",
+        "role": "design"
+      },
+      {
+        "text": " it, and ",
+        "role": ""
+      },
+      {
+        "text": "break",
+        "role": "qa"
+      },
+      {
+        "text": " it before you ship.",
+        "role": ""
+      }
+    ],
+    "lead": "Full-stack developer, product designer and QA engineer. One person who understands the interface, the code behind it and the ways it can fail.",
+    "ctas": [
+      {
+        "label": "See my work",
+        "href": "#work",
+        "style": "solid"
+      },
+      {
+        "label": "Get in touch",
+        "href": "#contact",
+        "style": "ghost"
+      }
+    ],
+    "stats": [
+      {
+        "value": "6+",
+        "label": "years shipping"
+      },
+      {
+        "value": "40",
+        "label": "projects delivered"
+      },
+      {
+        "value": "1,200+",
+        "label": "bugs caught pre-release"
+      }
+    ],
+    "console": {
+      "dev": {
+        "label": "Developer",
+        "code": "// Clean, typed, tested.\nexport async function bookSlot(input: SlotInput) {\n  const slot = await reserve(input);\n  if (!slot.isFree()) {\n    throw new ConflictError(\"Slot taken\");\n  }\n  await notify(slot.owner, \"confirmed\");\n  return slot;\n}",
+        "caption": "TypeScript · React · Node · PostgreSQL",
+        "status": "CI green"
+      },
+      "design": {
+        "label": "Designer",
+        "swatches": [
+          {
+            "hex": "#2A55FF"
+          },
+          {
+            "hex": "#D92A7F"
+          },
+          {
+            "hex": "#13935C"
+          },
+          {
+            "hex": "#12161A"
+          }
+        ],
+        "specimen": {
+          "sample": "Aa",
+          "text": "Display 800 / Body 400. Fluid type scale, 8px spacing grid, AA contrast on every pair."
+        },
+        "scale": [
+          8,
+          16,
+          24,
+          32,
+          48,
+          64
+        ],
+        "caption": "Figma · Design systems · Prototyping",
+        "note": "8 / 16 / 24 / 32 / 48 / 64"
+      },
+      "qa": {
+        "label": "QA",
+        "tests": [
+          {
+            "status": "pass",
+            "name": "login with valid credentials",
+            "time": "0.4s"
+          },
+          {
+            "status": "pass",
+            "name": "checkout applies discount code",
+            "time": "1.1s"
+          },
+          {
+            "status": "fail",
+            "name": "checkout on 320px viewport",
+            "time": "0.9s"
+          },
+          {
+            "status": "pass",
+            "name": "keyboard-only navigation",
+            "time": "0.7s"
+          },
+          {
+            "status": "pass",
+            "name": "API returns 429 on rate limit",
+            "time": "0.3s"
+          }
+        ],
+        "bug": "Bug filed: pay button overlaps the total on small screens. Repro steps, screenshot and fix suggestion attached.",
+        "caption": "Playwright · Cypress · Postman · Jira",
+        "summary": "4 passed · 1 failed"
+      }
+    }
+  },
+  "footer": {
+    "text": "© {year} Dharm Dev Chaudhary. Designed, built and tested by me.",
+    "backLabel": "Back to top"
+  }
+}

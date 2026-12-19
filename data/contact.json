@@ -1,0 +1,30 @@
+{
+  "heading": "Let's build something that works.",
+  "text": "Tell me about the product, the deadline and what keeps you up at night. I reply within one working day.",
+  "email": "hello@yourdomain.com",
+  "copyLabel": "Copy email",
+  "copiedLabel": "Copied",
+  "mailLabel": "Write an email",
+  "links": [
+    {
+      "label": "GitHub",
+      "href": "https://github.com/dharmdev1"
+    },
+    {
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/in/your-name"
+    },
+    {
+      "label": "Instagram",
+      "href": "https://www.instagram.com/your-name"
+    },
+    {
+      "label": "Facebook",
+      "href": "https://www.facebook.com/your-name"
+    },
+    {
+      "label": "Behance",
+      "href": "https://www.behance.net/"
+    }
+  ]
+}

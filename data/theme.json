@@ -1,0 +1,20 @@
+{
+  "defaultMode": "dark",
+  "allowToggle": true,
+  "colors": {
+    "dev": { "light": "#2a55ff", "dark": "#6f8cff" },
+    "design": { "light": "#d92a7f", "dark": "#ff5fa5" },
+    "qa": { "light": "#13935c", "dark": "#37d596" }
+  },
+  "background": {
+    "type": "network",
+    "speed": 0.6,
+    "density": 1,
+    "intensity": 0.4,
+    "interactive": true,
+    "colors": {
+      "dark": { "a": "#6f8cff", "b": "#ff5fa5" },
+      "light": { "a": "#2a55ff", "b": "#d92a7f" }
+    }
+  }
+}

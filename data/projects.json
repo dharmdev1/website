@@ -1,0 +1,49 @@
+{
+  "heading": "Selected work",
+  "intro": "Filter by what I did on the project. Most of them used all three skills.",
+  "filters": [
+    { "id": "all", "label": "All" },
+    { "id": "dev", "label": "Developer" },
+    { "id": "design", "label": "Designer" },
+    { "id": "qa", "label": "QA" }
+  ],
+  "items": [
+    {
+      "title": "Orbit booking platform",
+      "summary": "Scheduling app for clinics. Designed the flow, built the React and Node stack, wrote the end-to-end suite.",
+      "roles": ["dev", "design", "qa"],
+      "result": "No-shows down 31%",
+      "linkLabel": "Case study →",
+      "href": "",
+      "thumb": { "kind": "browser", "image": "", "alt": "Orbit booking dashboard" }
+    },
+    {
+      "title": "Fieldnote mobile redesign",
+      "summary": "Rethought note capture for field workers: one-thumb layouts, offline-first, shipped in React Native.",
+      "roles": ["design", "dev"],
+      "result": "App rating 3.4 → 4.7",
+      "linkLabel": "Case study →",
+      "href": "",
+      "thumb": { "kind": "phone", "image": "", "alt": "Fieldnote mobile screens" }
+    },
+    {
+      "title": "Checkout regression suite",
+      "summary": "Built a Playwright suite covering payments, accessibility and mobile viewports, wired into the CI pipeline.",
+      "roles": ["qa", "dev"],
+      "result": "Release blockers down 63%",
+      "linkLabel": "Case study →",
+      "href": "",
+      "thumb": { "kind": "report", "image": "", "alt": "Test report" }
+    },
+    {
+      "title": "Lumen design system",
+      "summary": "Tokens, 48 components and docs, kept in sync between Figma and a published component library.",
+      "roles": ["design", "dev"],
+      "result": "Build time cut by half",
+      "linkLabel": "Case study →",
+      "href": "",
+      "thumb": { "kind": "system", "image": "", "alt": "Design system components" }
+    }
+  ],
+  "note": "Sample projects and numbers. Replace each card with your own work in the admin panel."
+}
