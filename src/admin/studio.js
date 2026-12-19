@@ -12,6 +12,13 @@ const PALETTES = [
   { n: 'Ice', dark: ['#bfe6ff', '#6f8cff'], light: ['#4a7fb0', '#2a55ff'] },
 ];
 
+// Light-mode colors need to be darker to stay visible on a light page.
+function darken(hex, amount = 0.22) {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.max(0, Math.round(v * (1 - amount))));
+  return `#${ch.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+}
+
 export function wallpaperStudio(bg, onChange) {
   bg.colors ??= {};
   bg.colors.dark ??= { a: '#6f8cff', b: '#ff5fa5' };
@@ -36,7 +43,11 @@ export function wallpaperStudio(bg, onChange) {
   const picker = (mode, key, label) => {
     const input = h('input', {
       type: 'color',
-      onInput() { bg.colors[mode][key] = input.value; sync(); onChange(); },
+      onInput() {
+        bg.colors[mode][key] = input.value;
+        if (mode === 'dark' && !separateLight.open) bg.colors.light[key] = darken(input.value);
+        sync(); onChange();
+      },
     });
     pickers[`${mode}.${key}`] = input;
     return h('label', { class: 'studio-ctl' }, input, label);
@@ -71,14 +82,18 @@ export function wallpaperStudio(bg, onChange) {
     interactive.checked = bg.interactive !== false;
   }
 
+  const separateLight = h('details', { class: 'studio-adv' },
+    h('summary', {}, 'Set light-mode colors separately (otherwise made automatically)'),
+    h('div', { class: 'studio-row' }, picker('light', 'a', 'Light: main'), picker('light', 'b', 'Light: second')));
+
   const root = h('section', { class: 'studio', 'aria-label': 'Wallpaper studio' },
     h('h2', {}, 'Wallpaper studio'),
     h('p', { class: 'help' }, 'Pick a wallpaper and tune it. The preview on the right changes instantly. Press Save when you like it.'),
     h('div', { class: 'chips-row', role: 'group', 'aria-label': 'Wallpaper style' }, chips),
     h('div', { class: 'studio-row' },
       h('div', { class: 'pal-row', role: 'group', 'aria-label': 'Color palette' }, swatches),
-      picker('dark', 'a', 'Dark: main'), picker('dark', 'b', 'Dark: second'),
-      picker('light', 'a', 'Light: main'), picker('light', 'b', 'Light: second')),
+      picker('dark', 'a', 'Main'), picker('dark', 'b', 'Second')),
+    separateLight,
     h('div', { class: 'studio-row' },
       slider('speed', 'Speed', 0, 4, 0.1),
       slider('density', 'Amount', 0.2, 2.5, 0.1),

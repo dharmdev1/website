@@ -99,6 +99,9 @@ export class GitHub {
 
 function friendly(status, message) {
   if (status === 401) return 'GitHub rejected the token (401). It may be wrong, expired or revoked.';
+  if (status === 403 && /not accessible by personal access token|resource not accessible/i.test(message)) {
+    return 'GitHub refused the save (403): this token is not allowed to write to this repository. Make a new token at github.com/settings/personal-access-tokens, choose "Only select repositories" and pick this repository, then set Permissions, Repository permissions, "Contents" to "Read and write". Then open Settings, press "Forget this device", and sign in again with the new token.';
+  }
   if (status === 403) return `GitHub refused the request (403): ${message}`;
   if (status === 404) return 'Not found (404). Check the owner, repository and branch names, and that the token can access this repository.';
   if (status === 409 || status === 422) return `The repository changed while you were editing (${status}). Use "Reload from GitHub", then apply your edits again. ${message}`;
