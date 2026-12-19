@@ -40,6 +40,7 @@ export default function create({ THREE, scene, camera, p }) {
   return {
     update(t, dt, m) {
       group.scale.setScalar(Math.min(1, 0.45 + camera.aspect * 0.4));
+      group.position.set(camera.aspect > 1.1 ? Math.tan(Math.PI / 6) * 9 * camera.aspect * 0.42 : 0, camera.aspect > 1.1 ? 0 : 2.2, 0);
       galaxy.rotation.y = t * 0.06 * p.speed;
       group.rotation.x = 1.0 + m.y * 0.18 * k;
       group.rotation.z = m.x * 0.12 * k;

@@ -88,7 +88,7 @@ export function wallpaperStudio(bg, onChange) {
 
   const root = h('section', { class: 'studio', 'aria-label': 'Wallpaper studio' },
     h('h2', {}, 'Wallpaper studio'),
-    h('p', { class: 'help' }, 'Pick a wallpaper and tune it. The preview on the right changes instantly. Press Save when you like it.'),
+    h('p', { class: 'help' }, 'Pick a wallpaper and tune it. The preview above changes instantly. Press Save when you like it.'),
     h('div', { class: 'chips-row', role: 'group', 'aria-label': 'Wallpaper style' }, chips),
     h('div', { class: 'studio-row' },
       h('div', { class: 'pal-row', role: 'group', 'aria-label': 'Color palette' }, swatches),

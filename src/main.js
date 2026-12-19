@@ -1,5 +1,6 @@
 import { loadAll } from './core/store.js';
-import { h, clear, text, list, setPreviewMedia } from './core/dom.js';
+import { h, clear, text, list, setPreviewMedia, imgSrc } from './core/dom.js';
+import { photoConfig } from './sections/photo.js';
 import { applyPalette, resolveMode, setMode } from './core/theme.js';
 import { SECTIONS } from './sections/index.js';
 import { renderNav } from './sections/nav.js';
@@ -46,7 +47,11 @@ function mount(data) {
   );
   window.scrollTo(0, y);
 
-  background.update(theme.background);
+  const ph = photoConfig(data.site?.hero?.photo);
+  background.update(theme.background, {
+    enabled: ph.enabled, in3d: ph.in3d, src: ph.image ? imgSrc(ph.image) : '',
+    zoom: ph.zoom, offsetX: ph.offsetX, offsetY: ph.offsetY,
+  });
 }
 
 async function boot() {

@@ -53,19 +53,62 @@
 .stats div { font-size: 14px; color: var(--muted); }
 .stats b { display: block; font: 800 34px var(--f-display); color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 
-/* Hero portrait: a ring in the three role colors around the photo. */
-.portrait { margin-bottom: 22px; padding: 4px; background: conic-gradient(var(--dev), var(--design), var(--qa), var(--dev)); width: max-content; }
-.portrait img { display: block; object-fit: cover; aspect-ratio: 1; border: 4px solid var(--paper); background: var(--card); }
-.portrait.circle, .portrait.circle img { border-radius: 50%; }
-.portrait.rounded { border-radius: 28px; }
-.portrait.rounded img { border-radius: 24px; }
-.portrait.small img { width: 88px; }
-.portrait.medium img { width: 150px; }
-.portrait.large img { width: min(260px, 60vw); }
+/* Hero photo: shape, ring, tilt, x-ray brain. */
+.hero-copy { display: flex; gap: 28px; align-items: center; }
+.hero-copy.pos-above { flex-direction: column; align-items: flex-start; gap: 22px; }
+.hero-copy.pos-right { flex-direction: row-reverse; }
+.hero-text { min-width: 0; flex: 1; }
+.avbox { flex: none; position: relative; transition: transform .25s ease-out; transform-style: preserve-3d; will-change: transform; }
+.avatar {
+  --sz: 150px; --rw: 4px; position: relative; width: var(--sz); height: var(--sz); padding: var(--rw);
+  background: conic-gradient(var(--dev), var(--design), var(--qa), var(--dev)); overflow: hidden; isolation: isolate;
+}
+.avatar.ring-solid { background: var(--ink); }
+.avatar.ring-glow { background: linear-gradient(135deg, var(--dev), var(--design)); box-shadow: 0 0 34px color-mix(in srgb, var(--design) 55%, transparent); }
+.avatar.ring-none { background: transparent; padding: 0; }
+.avatar .fr { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--card); }
+.avatar img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; transition: filter .4s; }
+.avatar.bw img { filter: grayscale(1); }
+.avatar.bw:hover img { filter: none; }
+.avatar.float { animation: zi-float 5s ease-in-out infinite; }
+@keyframes zi-float { 50% { transform: translateY(-8px); } }
+.avatar .shine { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s; mix-blend-mode: soft-light;
+  background: radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), rgba(255,255,255,.55), transparent 55%); }
+.avatar .xr { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s; z-index: 2;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(8,20,36,.2), rgba(8,20,36,.8) 70%); mix-blend-mode: normal; }
+.avatar .xr.on { opacity: 1; }
+.xr svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.xr text { font: 700 7px var(--f-mono); letter-spacing: .08em; }
+.xr .lb { opacity: 0; transform: translateY(3px); transition: opacity .4s, transform .4s; }
+.xr.on .lb { opacity: 1; transform: none; }
+.xr .brain { transform-origin: 50% 50%; animation: zi-pulse 2.2s ease-in-out infinite; }
+.xr .nd { animation: zi-blink 1.6s ease-in-out infinite; }
+.xr .d1 { animation-delay: .4s; } .xr .d2 { animation-delay: .8s; } .xr .d3 { animation-delay: 1.2s; }
+.xr .l1 { transition-delay: .15s; } .xr .l2 { transition-delay: .3s; } .xr .l3 { transition-delay: .45s; }
+.xr .rg { transform-origin: 50% 50%; animation: zi-spin 18s linear infinite; }
+.xr .scan { position: absolute; left: 0; right: 0; height: 22%; top: -22%; background: linear-gradient(transparent, rgba(159,232,255,.35), transparent); animation: zi-scan 2.4s linear infinite; }
+@keyframes zi-pulse { 50% { transform: scale(1.04); } }
+@keyframes zi-blink { 50% { opacity: .35; } }
+@keyframes zi-spin { to { transform: rotate(360deg); } }
+@keyframes zi-scan { to { top: 100%; } }
+.avbox .badge { position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; white-space: nowrap;
+  font: 500 11px var(--f-mono); padding: 5px 11px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--ink); }
+.avbox .badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--qa); box-shadow: 0 0 0 3px color-mix(in srgb, var(--qa) 25%, transparent); }
+.avatar.empty { background: transparent; border: 2px dashed var(--line); padding: 0; cursor: pointer; }
+.avatar.empty .fr { display: grid; place-items: center; background: transparent; color: var(--muted); font: 500 13px var(--f-mono); text-align: center; padding: 12px; }
+
+/* The portrait lives inside the 3D wallpaper when this class is set */
+.photo-3d .avbox { display: none; }
+
+/* Rotating headline words and AI tags */
+.hl { display: inline-block; transition: opacity .25s, transform .25s; }
+.hl.out { opacity: 0; transform: translateY(8px); }
+.aitags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; }
+.aitags li { font: 500 12px var(--f-mono); padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--muted); }
+.aitags li::before { content: "\2726  "; color: var(--design); }
 
 /* Admin preview only */
 .is-preview .zi-hover { outline: 2px dashed var(--dev); outline-offset: 3px; cursor: pointer; border-radius: 4px; }
-.portrait.placeholder { display: grid; place-items: center; width: 150px; aspect-ratio: 1; border-radius: 50%; background: transparent; border: 2px dashed var(--line); color: var(--muted); font: 500 13px var(--f-mono); text-align: center; padding: 12px; cursor: pointer; }
 
 /* ---------- Sections ---------- */
 .sec { padding: 84px 0; border-top: 1px solid var(--line); }
@@ -85,6 +128,7 @@
 }
 
 @media (max-width: 900px) {
+  .hero-copy.pos-left, .hero-copy.pos-right { flex-direction: column; align-items: flex-start; }
   .hero { padding: 48px 0 40px; }
   .hero-grid { grid-template-columns: 1fr; }
   .sec { padding: 64px 0; }

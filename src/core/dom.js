@@ -9,6 +9,13 @@ export function h(tag, props = {}, ...children) {
     if (val === null || val === undefined || val === false) continue;
     if (key === 'class') el.className = val;
     else if (key === 'text') el.textContent = val;
+    else if (key === 'style') {
+      // setAttribute('style') is blocked by the strict CSP, but the CSSOM is allowed.
+      for (const decl of String(val).split(';')) {
+        const i = decl.indexOf(':');
+        if (i > 0) el.style.setProperty(decl.slice(0, i).trim(), decl.slice(i + 1).trim());
+      }
+    }
     else if (key === 'dataset') Object.assign(el.dataset, val);
     else if (key.startsWith('on') && typeof val === 'function') el.addEventListener(key.slice(2).toLowerCase(), val);
     else if (PROP_KEYS.has(key)) el[key] = val;

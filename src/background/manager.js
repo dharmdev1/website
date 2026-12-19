@@ -1,3 +1,4 @@
+import { createPhoto3D } from './photo3d.js';
 // Three.js background manager.
 // Three.js and each scene are loaded lazily, so "none" costs nothing and a missing WebGL
 // context just leaves the plain CSS background.
@@ -57,13 +58,24 @@ export function createBackground(host) {
   let lastKey = '';
   let lastConfig = null;
   let broken = false;
+  let photoCfg = null;
+  let photo3d = null;
+  let photoKey = '';
 
   function stopLoop() {
     cancelAnimationFrame(raf);
     raf = 0;
   }
 
+  function dropPhoto() {
+    photo3d?.dispose();
+    photo3d = null;
+    photoKey = '';
+    document.documentElement.classList.remove('photo-3d');
+  }
+
   function disposeScene() {
+    dropPhoto();
     if (instance) {
       instance.dispose();
       instance = null;
@@ -99,7 +111,9 @@ export function createBackground(host) {
     clock.last = now;
     mouse.x += (mouse.tx - mouse.x) * 0.05;
     mouse.y += (mouse.ty - mouse.y) * 0.05;
-    instance.update((now - clock.start) / 1000, dt, mouse);
+    const t = (now - clock.start) / 1000;
+    instance.update(t, dt, mouse);
+    photo3d?.place(t, instance, currentType);
     renderer.render(scene, camera);
   }
 
@@ -116,15 +130,41 @@ export function createBackground(host) {
     raf = requestAnimationFrame(frame);
   }
 
-  async function update(raw) {
+  let currentType = 'none';
+
+  // Show the portrait inside the 3D scene when asked, otherwise leave the normal photo on the page.
+  function syncPhoto() {
+    const want = photoCfg && photoCfg.in3d !== false && photoCfg.enabled !== false && photoCfg.src && instance && currentType !== 'none';
+    const key = want ? JSON.stringify([photoCfg.src, photoCfg.zoom, photoCfg.offsetX, photoCfg.offsetY, lastKey]) : '';
+    if (key === photoKey) return;
+    dropPhoto();
+    if (!want) return;
+    photoKey = key;
+    const p = normalize(lastConfig, currentMode());
+    if (tint) p.a = tint;
+    photo3d = createPhoto3D({
+      THREE, scene, camera, mouse, image: photoCfg.src, p,
+      zoom: photoCfg.zoom, offsetX: photoCfg.offsetX, offsetY: photoCfg.offsetY, speed: p.speed,
+      onReady() {
+        document.documentElement.classList.add('photo-3d');
+        if (reduced.matches && instance) { photo3d.place(2, instance, currentType); renderer.render(scene, camera); }
+      },
+      onFail() { dropPhoto(); },
+    });
+  }
+
+  async function update(raw, photo) {
+    if (photo !== undefined) photoCfg = photo;
     lastConfig = raw || {};
     const p = normalize(lastConfig, currentMode());
+    if (tint) p.a = tint;
     const key = JSON.stringify(p);
-    if (key === lastKey && (instance || p.type === 'none')) return;
+    if (key === lastKey && (instance || p.type === 'none')) { syncPhoto(); return; }
     lastKey = key;
 
     const mine = ++token;
     if (p.type === 'none' || broken) {
+      currentType = 'none';
       teardown();
       return;
     }
@@ -140,14 +180,28 @@ export function createBackground(host) {
       camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
       camera.position.set(0, 0, 9);
       instance = mod.default({ THREE, scene, camera, p });
+      currentType = p.type;
       host.classList.add('on');
       start();
+      syncPhoto();
     } catch (err) {
       console.warn('3D background disabled:', err);
       broken = true;
       teardown();
     }
   }
+
+  // Hovering a role word in the headline shifts the wallpaper color toward that role.
+  const ROLE_COLORS = { dev: '#6f8cff', design: '#ff5fa5', qa: '#37d596' };
+  let tint = null;
+  let tintTimer = 0;
+  window.addEventListener('role-tint', (e) => {
+    clearTimeout(tintTimer);
+    tintTimer = setTimeout(() => {
+      tint = ROLE_COLORS[e.detail] || null;
+      if (lastConfig) update(lastConfig);
+    }, 140);
+  });
 
   let resizeTimer = 0;
   window.addEventListener('resize', () => {

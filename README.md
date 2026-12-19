@@ -47,30 +47,38 @@ Open `http://localhost:8080/` and `http://localhost:8080/admin/`.
 3. Build settings: **Framework preset: None**, **Build command: (empty)**, **Build output directory: `/`**.
 4. Save and deploy. Every push to `main` redeploys the site.
 
-## Admin panel setup (once per browser)
+## Admin login (username and password)
 
-1. On GitHub: **Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token**.
-   - Repository access: **Only select repositories**, choose this repository.
-   - Permissions: **Contents: Read and write** (Metadata read is added automatically).
-2. Open `https://your-site/admin/`, enter owner, repository, branch and the token, and choose a passphrase (12+ characters).
-3. Edit anything. The preview on the right shows unpublished changes (Desktop, Tablet and Phone widths).
-4. Press **Publish**. All changed files go into **one commit**, and Cloudflare redeploys in about a minute.
+The admin at `/admin/` signs you in with a username and password. The GitHub token is kept on the server as a Cloudflare secret and the browser never sees it. Setup takes about five minutes, once.
 
-What you can edit: every text field, list item (add, delete, duplicate, reorder), section order and visibility,
-role colors, default light or dark mode, the 3D background and its colors, speed, density and brightness,
-and image uploads.
+1. **Make a GitHub token for the server.** GitHub, Settings, Developer settings, Fine-grained tokens, Generate. Resource owner: you. Repository access: Only select repositories, pick `website`. Permissions, Repository permissions, **Contents: Read and write**. Copy the token (`github_pat_...`).
+2. **Make your password hash.** On your computer, in this folder, run `node tools/hash-password.mjs`. Type a password of at least 12 characters (nothing is shown). It prints two lines: `ADMIN_PASSWORD_HASH` and `SESSION_SECRET`. Your password itself is never stored anywhere.
+3. **Add settings in Cloudflare.** Workers & Pages, your project, Settings, Variables and Secrets, add these for Production (use type **Secret** for the first four):
+
+| Name | Value |
+| --- | --- |
+| `GITHUB_TOKEN` | the token from step 1 |
+| `ADMIN_PASSWORD_HASH` | the line from step 2 |
+| `SESSION_SECRET` | the line from step 2 |
+| `ADMIN_USER` | the username you want, for example `dharm` |
+| `GITHUB_OWNER` | `dharmdev1` (default) |
+| `GITHUB_REPO` | `website` (default) |
+| `GITHUB_BRANCH` | `main` (default) |
+
+4. Redeploy (Deployments, Retry deployment). Open `/admin/` and sign in.
+
+Notes: sessions last 8 hours; 8 wrong tries from one address pause sign-in for 15 minutes; saves are restricted to `data/*.json` and images under `assets/img/uploads/`, so the admin cannot change code. If the server settings are missing, the admin offers the older mode where a GitHub token is encrypted in your browser. For a second gate, protect `/admin/*` and `/api/admin/*` with Cloudflare Access.
 
 ## Security model
 
-- The token is **encrypted in the browser** with AES-256-GCM. The key comes from your passphrase via PBKDF2-SHA256 (310,000 rounds).
-  The passphrase is never stored. The token is only decrypted in memory while unlocked, and the session locks after 15 minutes idle.
-- The token is never written to the repository.
+- **Server login:** the password is checked on the server against a salted PBKDF2-SHA256 hash. The GitHub token is a Cloudflare secret and never reaches the browser. The session cookie is signed (HMAC-SHA256), HttpOnly, Secure and SameSite=Strict. Every write needs a same-origin request with a custom header.
+- **Limited writes:** the save endpoint only accepts `data/*.json` (valid JSON) and images under `assets/img/uploads/`. It cannot touch code or headers.
+- **Fallback mode:** if the server settings are missing, the admin can keep a GitHub token encrypted in the browser (AES-256-GCM, PBKDF2 310,000 rounds, locks after 15 minutes idle).
+- Nothing secret is ever written to the repository.
 - The public site renders content with `textContent` only (no `innerHTML`), and links are checked against `javascript:` and `data:` URLs.
-- `_headers` sets a strict Content-Security-Policy (scripts only from this origin; network only to this origin and `api.github.com`).
-- **Important:** a static site cannot truly hide `/admin`. What protects publishing is that a valid GitHub token is required to write.
-  For an extra layer, add **Cloudflare Access** (Zero Trust) in front of `/admin/*`. It is free for small teams.
-- Use a token limited to this one repository, and rotate it if a device is lost.
-  If a branch protection rule requires pull requests, publishing from the admin will be refused; allow it for your account or publish to a separate branch.
+- `_headers` sets a strict Content-Security-Policy (scripts only from this origin).
+- A static `/admin` page cannot be truly hidden; the login and the server-side token are what protect publishing. For an extra layer add **Cloudflare Access** in front of `/admin/*` and `/api/admin/*`.
+- If a branch protection rule requires pull requests, saving from the admin is refused; allow it for the token's account or use a separate branch.
 
 ## Extending
 
@@ -81,15 +89,15 @@ and image uploads.
   `DATA_FILES` in `src/core/store.js` if it needs its own JSON, and list it in `schema.js`.
 - **Fonts and neutral colors**: edit the tokens at the top of `assets/css/base.css`.
 
-## Your photo
+## Your photo and the AI touches
 
-In the admin panel open "Site and hero", then "Hero", then "Your photo", and press "Upload image". The photo shows in the live preview straight away and goes live when you publish. Size and shape (circle or rounded square) can be changed there too.
+In the admin open the **Photo** tab: upload a photo, then choose where it sits (left, right or above the headline), its shape (circle, rounded, squircle, hexagon, arch), ring, size, zoom, brightness, floating motion, black and white on hover, 3D tilt and a status badge. Drag the photo in the preview to move it and scroll over it to zoom.
+
+When a visitor moves the pointer near the photo, an **x-ray brain** appears showing Code, Design, QA and AI (switch it off in the same tab). The headline words rotate (build, ship, prompt, automate) and the wallpaper tints toward the role you hover. The **AI tags** under the intro (AI-assisted dev, LLM apps, Automation, Prompt design) are edited in **Text and name**.
 
 ## Editing visually
 
-Open `/admin/`. The right side is your live site. Click any text or image in it and the editor jumps to that field. Change it, check the preview, then press **Save** (or Ctrl+S). Saving makes one commit, and Cloudflare redeploys the site.
-
-The **Appearance** tab has the Wallpaper studio: pick a wallpaper, a color palette, speed, amount and brightness, and watch the preview change.
+Open `/admin/`. Your live site fills the screen and a panel floats at the bottom. Click any text or image in the preview and the matching field opens. The tabs are Wallpaper, Text and name, Photo, Links and email, Projects, Skills, Experience, Colors and mode, Media and Settings. Press **Save** (or Ctrl+S): that makes one commit and Cloudflare redeploys the site.
 
 ## Contact form (sends email to you)
 

@@ -1,4 +1,5 @@
-import { h, safeHref, imgSrc, text, list, isHex, roleClass } from '../core/dom.js';
+import { h, safeHref, text, list, isHex, roleClass } from '../core/dom.js';
+import { renderPhoto, photoConfig } from './photo.js';
 
 const KEYWORDS = 'export|async|function|const|let|var|return|if|else|throw|new|await|import|from|class|for|while|type|interface|def|print';
 const TOKEN = new RegExp(
@@ -122,27 +123,56 @@ function renderConsole(consoleData = {}) {
   return root;
 }
 
+// Headline words that rotate (build, ship, prompt, automate...). Pausing on hover keeps them readable.
+let cycleTimer = 0;
+
+function startCycle(root, hero) {
+  clearInterval(cycleTimer);
+  const cfg = hero.cycle || {};
+  if (cfg.enabled === false || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const words = [...root.querySelectorAll('.hl[data-alts]')];
+  if (!words.length) return;
+  let paused = false;
+  let step = 0;
+  root.addEventListener('pointerenter', () => { paused = true; });
+  root.addEventListener('pointerleave', () => { paused = false; });
+  const every = Math.min(10000, Math.max(1500, Number(cfg.interval) || 2800));
+  cycleTimer = setInterval(() => {
+    if (paused || document.hidden || !root.isConnected) return;
+    step++;
+    words.forEach((w, i) => {
+      setTimeout(() => {
+        w.classList.add('out');
+        setTimeout(() => {
+          const all = [w.dataset.base, ...JSON.parse(w.dataset.alts)];
+          w.textContent = all[step % all.length];
+          w.classList.remove('out');
+        }, 250);
+      }, i * 220);
+    });
+  }, every);
+}
+
 export function renderHero({ site }) {
   const hero = site.hero || {};
-  const headline = h('h1', {}, list(hero.headline).map((p) =>
-    p.role ? h('span', { class: `hl ${roleClass(p.role)}` }, text(p.text)) : text(p.text)));
+  const headline = h('h1', {}, list(hero.headline).map((p) => {
+    if (!p.role) return text(p.text);
+    const alts = list(p.alts).map((a) => text(a)).filter(Boolean);
+    const span = h('span', { class: `hl ${roleClass(p.role)}` }, text(p.text));
+    if (alts.length) { span.dataset.base = text(p.text); span.dataset.alts = JSON.stringify(alts); }
+    span.addEventListener('pointerenter', () => window.dispatchEvent(new CustomEvent('role-tint', { detail: p.role })));
+    span.addEventListener('pointerleave', () => window.dispatchEvent(new CustomEvent('role-tint', { detail: null })));
+    return span;
+  }));
 
-  const photo = hero.photo || {};
-  const photoSrc = photo.enabled !== false ? imgSrc(photo.image) : '';
-  const size = ['small', 'medium', 'large'].includes(photo.size) ? photo.size : 'medium';
-  const shape = photo.shape === 'rounded' ? 'rounded' : 'circle';
-  const portrait = photoSrc
-    ? h('div', { class: `portrait ${size} ${shape}` },
-      h('img', { src: photoSrc, alt: text(photo.alt), decoding: 'async', fetchpriority: 'high' }))
-    : (photo.enabled !== false && document.documentElement.classList.contains('is-preview')
-      ? h('div', { class: 'portrait placeholder', dataset: { pick: 'photo' } }, 'Click to add your photo')
-      : null);
-
-  const copy = h('div', { class: 'hero-copy' },
-    portrait,
+  const tags = list(hero.aiTags?.items).filter(Boolean);
+  const text_ = h('div', { class: 'hero-text' },
     hero.status ? h('span', { class: 'status' }, text(hero.status)) : null,
     headline,
     hero.lead ? h('p', { class: 'lead' }, text(hero.lead)) : null,
+    tags.length
+      ? h('ul', { class: 'aitags', 'aria-label': text(hero.aiTags.label, 'AI') }, tags.map((t) => h('li', { 'data-label': text(hero.aiTags.label, 'AI') }, text(t))))
+      : null,
     list(hero.ctas).length
       ? h('div', { class: 'cta' }, list(hero.ctas).map((c) =>
         h('a', { class: `btn${c.style === 'ghost' ? ' ghost' : ''}`, href: safeHref(c.href) }, text(c.label))))
@@ -152,6 +182,12 @@ export function renderHero({ site }) {
         h('div', {}, h('b', {}, text(s.value)), text(s.label))))
       : null);
 
+  const photo = renderPhoto(hero.photo);
+  const position = photoConfig(hero.photo).position;
+  const copy = h('div', { class: `hero-copy pos-${photo ? position : 'above'}` }, photo, text_);
+  startCycle(headline, hero);
+
+  const layout = hero.layout === 'split' ? 'split' : 'open';
   return h('section', { class: 'hero', id: 'top' },
-    h('div', { class: 'wrap hero-grid' }, copy, renderConsole(hero.console)));
+    h('div', { class: `wrap hero-grid ${layout}` }, copy, renderConsole(hero.console)));
 }

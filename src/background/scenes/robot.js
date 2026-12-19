@@ -61,6 +61,8 @@ export default function create({ THREE, scene, camera, p }) {
   const shoulderR = part(new THREE.SphereGeometry(0.42, 12, 8), 1.55, -0.2, 0);
   const armL = part(new THREE.CylinderGeometry(0.22, 0.2, 1.5, 10), -1.7, -1.1, 0);
   const armR = part(new THREE.CylinderGeometry(0.22, 0.2, 1.5, 10), 1.7, -1.1, 0);
+  const hand = part(new THREE.SphereGeometry(0.3, 12, 8), 2.32, 1.2, 0, true);
+  hand.scale.setScalar(0.001);
   part(new THREE.ConeGeometry(0.7, 0.9, 10), 0, -2.2, 0, true).rotation.x = Math.PI;
 
   // Small drones.
@@ -90,6 +92,8 @@ export default function create({ THREE, scene, camera, p }) {
   scene.add(dust);
 
   const k = p.interactive ? 1 : 0;
+  let raise = 0;
+  let holding = false;
   let blink = 0;
   let nextBlink = 2;
 
@@ -105,6 +109,13 @@ export default function create({ THREE, scene, camera, p }) {
       for (const e of eyes) e.position.x += ((e.position.x > 0 ? 0.55 : -0.55) + m.x * 0.12 * k - e.position.x) * 0.2;
       armL.rotation.z = 0.15 + Math.sin(t * 1.1 * p.speed) * 0.08;
       armR.rotation.z = -0.15 - Math.sin(t * 1.1 * p.speed + 1) * 0.08;
+      // When the portrait is shown in 3D, the right arm lifts and the hand holds it up.
+      raise += ((holding ? 1 : 0) - raise) * Math.min(1, dt * 4);
+      const wave = Math.sin(t * 2.2 * p.speed) * 0.05 * raise;
+      armR.position.set(1.7 + 0.23 * raise, -1.1 + 1.6 * raise + wave, 0);
+      armR.rotation.z = (1 - raise) * armR.rotation.z + raise * -0.5;
+      hand.scale.setScalar(Math.max(0.001, raise));
+      hand.position.set(2.32, 1.2 + wave, 0);
       shoulderL.rotation.y = shoulderR.rotation.y = t * 0.5 * p.speed;
       bulb.scale.setScalar(1 + Math.sin(t * 4 * p.speed) * 0.25);
 
@@ -119,6 +130,12 @@ export default function create({ THREE, scene, camera, p }) {
         o.d.rotation.x = a * 2; o.d.rotation.y = a;
       }
       dust.rotation.y = t * 0.02 * p.speed;
+    },
+    holdPhoto(on) { holding = on; },
+    // World position of the raised hand.
+    photoAnchor(out) {
+      root.updateMatrixWorld(true);
+      return root.localToWorld(out.set(2.32, 1.2, 0));
     },
     dispose() {
       scene.remove(root, dust);

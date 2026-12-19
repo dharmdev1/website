@@ -57,8 +57,22 @@
       "enabled": true,
       "image": "",
       "alt": "Portrait of Dharm Dev Chaudhary",
-      "size": "medium",
-      "shape": "circle"
+      "position": "left",
+      "shape": "circle",
+      "ring": "roles",
+      "ringWidth": 4,
+      "size": 150,
+      "zoom": 1,
+      "offsetX": 0,
+      "offsetY": 0,
+      "brightness": 1,
+      "float": false,
+      "bw": false,
+      "tilt": true,
+      "xray": true,
+      "badge": false,
+      "badgeText": "Available for new projects",
+      "in3d": true
     },
     "headline": [
       {
@@ -67,7 +81,12 @@
       },
       {
         "text": "build",
-        "role": "dev"
+        "role": "dev",
+        "alts": [
+          "ship",
+          "prompt",
+          "automate"
+        ]
       },
       {
         "text": " it, ",
@@ -75,7 +94,12 @@
       },
       {
         "text": "design",
-        "role": "design"
+        "role": "design",
+        "alts": [
+          "animate",
+          "prototype",
+          "refine"
+        ]
       },
       {
         "text": " it, and ",
@@ -83,14 +107,19 @@
       },
       {
         "text": "break",
-        "role": "qa"
+        "role": "qa",
+        "alts": [
+          "test",
+          "train",
+          "debug"
+        ]
       },
       {
         "text": " it before you ship.",
         "role": ""
       }
     ],
-    "lead": "Full-stack developer, product designer and QA engineer. One person who understands the interface, the code behind it and the ways it can fail.",
+    "lead": "Full-stack developer, product designer and QA engineer who builds with AI. One person who understands the interface, the code behind it and the ways it can fail.",
     "ctas": [
       {
         "label": "See my work",
@@ -188,6 +217,19 @@
         "caption": "Playwright · Cypress · Postman · Jira",
         "summary": "4 passed · 1 failed"
       }
+    },
+    "cycle": {
+      "enabled": true,
+      "interval": 2800
+    },
+    "aiTags": {
+      "label": "AI",
+      "items": [
+        "AI-assisted dev",
+        "LLM apps",
+        "Automation",
+        "Prompt design"
+      ]
     }
   },
   "footer": {
