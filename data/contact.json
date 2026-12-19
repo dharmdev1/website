@@ -26,5 +26,17 @@
       "label": "Behance",
       "href": "https://www.behance.net/"
     }
-  ]
+  ],
+  "form": {
+    "enabled": true,
+    "endpoint": "/api/contact",
+    "heading": "Or send me a message here",
+    "nameLabel": "Your name",
+    "emailLabel": "Your email",
+    "messageLabel": "Message",
+    "submitLabel": "Send message",
+    "sendingLabel": "Sending…",
+    "successMessage": "Thanks! Your message was sent. I will reply soon.",
+    "errorMessage": "Sorry, the message could not be sent. Please email me directly instead."
+  }
 }

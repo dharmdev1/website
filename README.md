@@ -84,3 +84,22 @@ and image uploads.
 ## Your photo
 
 In the admin panel open "Site and hero", then "Hero", then "Your photo", and press "Upload image". The photo shows in the live preview straight away and goes live when you publish. Size and shape (circle or rounded square) can be changed there too.
+
+## Editing visually
+
+Open `/admin/`. The right side is your live site. Click any text or image in it and the editor jumps to that field. Change it, check the preview, then press **Save** (or Ctrl+S). Saving makes one commit, and Cloudflare redeploys the site.
+
+The **Appearance** tab has the Wallpaper studio: pick a wallpaper, a color palette, speed, amount and brightness, and watch the preview change.
+
+## Contact form (sends email to you)
+
+The form posts to `functions/api/contact.js`, a Cloudflare Pages Function. It sends the email through Resend, so no password or key is stored in the repo.
+
+1. Make a free account at https://resend.com and create an API key.
+2. In Cloudflare: Pages project, **Settings**, **Environment variables** (Production), add:
+   - `RESEND_API_KEY` (set as a secret): your Resend key
+   - `CONTACT_TO`: the email address that should receive messages
+   - `CONTACT_FROM` (optional): for example `Portfolio <hello@yourdomain.com>` once you verify your domain in Resend
+3. Redeploy. Until you verify a domain, Resend only lets the default sender (`onboarding@resend.dev`) deliver to the email you registered with, so use that address for `CONTACT_TO`.
+
+The form has a hidden spam trap, length limits, and only accepts posts from your own site. For heavier spam, add a Cloudflare rate limiting rule for `/api/contact`. You can turn the form off or rename its labels in the Contact tab.

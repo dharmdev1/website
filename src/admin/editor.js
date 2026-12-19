@@ -263,6 +263,39 @@ export function mountEditor(host, data, { hints = {}, onChange, uploadImage, ima
     }, symbol);
   }
 
+  // ----- jump to a field (used when you click something in the live preview) -----
+  const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+  function reveal(el) {
+    for (let d = el.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.focus({ preventScroll: true });
+    el.classList.add('flash');
+    setTimeout(() => el.classList.remove('flash'), 1800);
+  }
+
+  function focusText(raw) {
+    const want = norm(raw);
+    if (!want) return false;
+    const year = String(new Date().getFullYear());
+    const variants = [want, want.replace(year, '{year}')];
+    const els = [...host.querySelectorAll('input[type=text], textarea')];
+    let hit = els.find((e) => variants.includes(norm(e.value)));
+    if (!hit && want.length >= 3) {
+      hit = els.find((e) => e.tagName === 'TEXTAREA' && variants.some((v) => norm(e.value).includes(v)));
+    }
+    if (!hit) return false;
+    reveal(hit);
+    return true;
+  }
+
+  function focusImage(path) {
+    const hit = [...host.querySelectorAll('.img-field input[type=text]')].find((e) => e.value === path);
+    if (!hit) return false;
+    reveal(hit);
+    return true;
+  }
+
   rerender();
-  return { rerender };
+  return { rerender, focusText, focusImage };
 }

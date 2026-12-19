@@ -4,6 +4,7 @@ import * as vault from './vault.js';
 import { GitHub } from './github.js';
 import { mountEditor } from './editor.js';
 import { FILES, HINTS } from './schema.js';
+import { wallpaperStudio } from './studio.js';
 
 const root = document.getElementById('admin');
 const toasts = h('div', { class: 'toasts', role: 'status', 'aria-live': 'polite' });
@@ -165,7 +166,7 @@ function renderShell() {
   clear(root);
   const cfg = vault.getConfig();
 
-  ui.publish = button('Publish', { class: 'btn-a primary', onClick: openPublish });
+  ui.publish = button('Save', { class: 'btn-a primary', onClick: openPublish, title: 'Save to GitHub (Ctrl+S)' });
   ui.previewToggle = button('Preview', { class: 'btn-a only-narrow', onClick() { ui.main.classList.toggle('show-preview'); } });
   const top = h('header', { class: 'a-top' },
     h('div', { class: 'brand' }, h('i', { 'aria-hidden': 'true' }, h('b'), h('b'), h('b')), 'Admin'),
@@ -174,6 +175,10 @@ function renderShell() {
       ui.previewToggle,
       ui.publish,
       button('Lock', { onClick: vault.lock })));
+
+  ui.saveText = h('span', {}, '');
+  ui.saveBtn = button('Save changes', { class: 'btn-a primary', onClick: openPublish });
+  ui.savebar = h('div', { class: 'savebar' }, ui.saveText, ui.saveBtn);
 
   ui.tabs = {};
   const nav = h('nav', { class: 'a-nav', 'aria-label': 'Content sections' },
@@ -195,7 +200,7 @@ function renderShell() {
       },
     }));
   ui.preview = h('aside', { class: 'preview', 'aria-label': 'Preview' },
-    h('div', { class: 'preview-bar' }, h('span', {}, 'Live preview (unpublished changes)'), h('div', { class: 'seg' }, deviceBtns),
+    h('div', { class: 'preview-bar' }, h('span', {}, 'Live preview. Click any text or image to edit it.'), h('div', { class: 'seg' }, deviceBtns),
       button('Close', { class: 'btn-a small only-narrow', onClick() { ui.main.classList.remove('show-preview'); } })),
     h('div', { class: 'frame-wrap' }, ui.frame));
 
@@ -220,7 +225,7 @@ function showTab(id) {
         h('div', {}, h('h1', {}, file.label), h('p', { class: 'lead' }, file.help)),
         button('Discard changes', {
           onClick() {
-            if (!isDirty(id) || !confirm(`Discard unpublished changes in "${file.label}"?`)) return;
+            if (!isDirty(id) || !confirm(`Discard unsaved changes in "${file.label}"?`)) return;
             state.files[id].draft = JSON.parse(state.files[id].orig);
             showTab(id);
             refreshStatus();
@@ -228,7 +233,15 @@ function showTab(id) {
           },
         })),
       host);
-    mountEditor(host, state.files[id].draft, {
+    const draft = state.files[id].draft;
+    let view = draft;
+    if (id === 'theme') {
+      draft.background ??= { type: 'none', speed: 0.6, density: 1, intensity: 0.5, interactive: true, colors: {} };
+      host.before(wallpaperStudio(draft.background, () => { refreshStatus(); schedulePreview(); }));
+      // The studio edits the wallpaper, so hide that group from the generic form below it.
+      view = new Proxy(draft, { ownKeys: (t) => Reflect.ownKeys(t).filter((k) => k !== 'background') });
+    }
+    ui.editor = mountEditor(host, view, {
       hints: HINTS[id],
       onChange: () => { refreshStatus(); schedulePreview(); },
       uploadImage: addImageFile,
@@ -239,17 +252,24 @@ function showTab(id) {
       },
     });
   } else if (id === 'media') {
+    ui.editor = null;
     mediaView();
   } else {
+    ui.editor = null;
     settingsView();
   }
+  if (ui.savebar) ui.panel.append(ui.savebar);
 }
 
 function refreshStatus() {
   const dirty = dirtyIds();
   const count = dirty.length + state.media.length;
-  ui.publish.textContent = count ? `Publish (${count})` : 'Publish';
+  ui.publish.textContent = count ? `Save (${count})` : 'Save';
   ui.publish.disabled = count === 0;
+  if (ui.saveText) {
+    ui.saveText.textContent = count ? `${count} unsaved ${count === 1 ? 'change' : 'changes'}` : 'All changes saved';
+    ui.saveBtn.disabled = count === 0;
+  }
   for (const id of DATA_FILES) ui.tabs[id].querySelector('.dot').hidden = !dirty.includes(id);
   ui.tabs.media.querySelector('.dot').hidden = state.media.length === 0;
 }
@@ -271,7 +291,50 @@ function schedulePreview() {
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || e.source !== ui.frame?.contentWindow) return;
   if (e.data?.type === 'zi-ready') sendPreview();
+  if (e.data?.type === 'zi-pick') handlePick(e.data);
 });
+
+// Clicking something in the preview jumps to its field in the editor.
+const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+function strings(node, out = []) {
+  if (typeof node === 'string') out.push(node);
+  else if (Array.isArray(node)) node.forEach((n) => strings(n, out));
+  else if (node && typeof node === 'object') Object.values(node).forEach((n) => strings(n, out));
+  return out;
+}
+
+function findFileFor(test) {
+  const order = [state.tab, ...DATA_FILES.filter((id) => id !== state.tab)].filter((id) => state.files[id]);
+  return order.find((id) => strings(state.files[id].draft).some(test));
+}
+
+function handlePick(d) {
+  ui.main.classList.remove('show-preview');
+  if (d.photo) {
+    if (state.tab !== 'site') showTab('site');
+    setTimeout(() => ui.editor?.focusImage(''), 60);
+    return;
+  }
+  if (d.image) {
+    const m = state.media.find((x) => d.image.startsWith('data:') && d.image.endsWith(x.base64.slice(-40)));
+    const path = m ? m.path : String(d.image).replace(/^(\.\.?\/)+/, '');
+    const file = findFileFor((s) => s === path);
+    if (!file) { toast('This image is not set in a field you can edit.', 'error'); return; }
+    if (state.tab !== file) showTab(file);
+    setTimeout(() => ui.editor?.focusImage(path), 60);
+    return;
+  }
+  const want = norm(d.text);
+  if (!want) return;
+  const year = String(new Date().getFullYear());
+  const hit = (s) => { const v = norm(s); return v === want || v === want.replace(year, '{year}') || (want.length >= 3 && v.length > 60 && v.includes(want)); };
+  const file = findFileFor(hit);
+  if (!file) { toast('That text is built automatically, so there is nothing to edit.', 'error'); return; }
+  if (state.tab !== file) showTab(file);
+  setTimeout(() => { if (!ui.editor?.focusText(d.text)) toast('Could not find that field.', 'error'); }, 60);
+}
+
 
 /* ------------------------------------------------------------------ */
 /* Publish                                                             */
@@ -286,10 +349,10 @@ function openPublish() {
     id: 'commit-msg', type: 'text', maxlength: '120',
     value: `content: update ${dirty.map((id) => id).join(', ') || 'media'} via admin`,
   });
-  const go = h('button', { type: 'button', class: 'btn-a primary' }, 'Publish now');
+  const go = h('button', { type: 'button', class: 'btn-a primary' }, 'Save now');
   const cancel = button('Cancel', { onClick: () => dlg.close() });
   const dlg = h('dialog', { class: 'modal' },
-    h('h2', {}, 'Publish to GitHub'),
+    h('h2', {}, 'Save to GitHub'),
     h('p', { class: 'lead' }, 'This creates one commit. Cloudflare Pages then redeploys the site, usually within a minute.'),
     h('ul', { class: 'changes' },
       dirty.map((id) => h('li', {}, `${labelOf(id)} (data/${id}.json)`)),
@@ -301,7 +364,7 @@ function openPublish() {
   go.addEventListener('click', async () => {
     showError(err, '');
     go.disabled = cancel.disabled = true;
-    go.textContent = 'Publishing…';
+    go.textContent = 'Saving…';
     try {
       const files = [
         ...dirty.map((id) => ({ path: `data/${id}.json`, content: pretty(state.files[id].draft) })),
@@ -314,7 +377,7 @@ function openPublish() {
       refreshStatus();
       if (state.tab === 'media') showTab('media');
       dlg.close();
-      toast('Published. Cloudflare will redeploy in about a minute.', 'ok', commit.html_url);
+      toast('Saved. Cloudflare will redeploy in about a minute.', 'ok', commit.html_url);
     } catch (ex) {
       showError(err, ex.message);
       go.disabled = cancel.disabled = false;

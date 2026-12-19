@@ -134,7 +134,9 @@ export function renderHero({ site }) {
   const portrait = photoSrc
     ? h('div', { class: `portrait ${size} ${shape}` },
       h('img', { src: photoSrc, alt: text(photo.alt), decoding: 'async', fetchpriority: 'high' }))
-    : null;
+    : (photo.enabled !== false && document.documentElement.classList.contains('is-preview')
+      ? h('div', { class: 'portrait placeholder', dataset: { pick: 'photo' } }, 'Click to add your photo')
+      : null);
 
   const copy = h('div', { class: 'hero-copy' },
     portrait,

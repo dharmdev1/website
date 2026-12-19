@@ -63,6 +63,40 @@ async function boot() {
 
 if (isPreview) {
   document.documentElement.classList.add('is-preview');
+
+  // Click-to-edit: tell the admin panel what was clicked so it can jump to that field.
+  const hasOwnText = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+  const pickable = (start) => {
+    let el = start instanceof Element ? start : start?.parentElement;
+    while (el && el !== document.body) {
+      if (el.id === 'theme-toggle' || el.classList.contains('menu-btn')) return null;
+      if (el.tagName === 'IMG' || el.dataset?.pick || hasOwnText(el)) return el;
+      el = el.parentElement;
+    }
+    return null;
+  };
+  let hovered = null;
+  document.addEventListener('mouseover', (e) => {
+    const el = pickable(e.target);
+    if (hovered && hovered !== el) hovered.classList.remove('zi-hover');
+    hovered = el;
+    el?.classList.add('zi-hover');
+  });
+  document.addEventListener('click', (e) => {
+    const el = pickable(e.target);
+    if (!el) return;
+    if (e.target.closest('a')) e.preventDefault();
+    let text = el.textContent.trim();
+    let node = null;
+    if (document.caretPositionFromPoint) node = document.caretPositionFromPoint(e.clientX, e.clientY)?.offsetNode;
+    else if (document.caretRangeFromPoint) node = document.caretRangeFromPoint(e.clientX, e.clientY)?.startContainer;
+    if (node?.nodeType === 3 && el.contains(node) && node.textContent.trim()) text = node.textContent.trim();
+    const msg = el.dataset?.pick === 'photo' ? { photo: true }
+      : el.tagName === 'IMG' ? { image: el.getAttribute('src') }
+        : { text: text.slice(0, 600) };
+    window.parent.postMessage({ type: 'zi-pick', ...msg }, location.origin);
+  }, true);
+
   window.addEventListener('message', (event) => {
     if (event.origin !== location.origin || event.data?.type !== 'zi-preview') return;
     setPreviewMedia(event.data.media);

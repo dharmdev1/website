@@ -138,6 +138,24 @@
 .links { display: flex; gap: 6px 22px; margin-top: 18px; flex-wrap: wrap; font-weight: 600; }
 .links a { opacity: 0.9; padding: 8px 0; }
 
+/* Contact form (lives inside the dark contact card) */
+.cform-wrap { grid-column: 1 / -1; border-top: 1px solid color-mix(in srgb, var(--paper) 22%, transparent); padding-top: 32px; }
+.cform-wrap h3 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 18px; }
+.cform { display: grid; gap: 14px; max-width: 760px; }
+.cf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.cform label { display: block; font-size: 14px; opacity: 0.8; margin-bottom: 6px; }
+.cform input, .cform textarea {
+  width: 100%; font: inherit; color: var(--paper); background: color-mix(in srgb, var(--paper) 10%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--paper) 28%, transparent); border-radius: 12px; padding: 12px 14px; min-height: 46px;
+}
+.cform textarea { resize: vertical; min-height: 120px; }
+.cform input:focus-visible, .cform textarea:focus-visible { outline: 3px solid var(--design); outline-offset: 2px; }
+.cf-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.cf-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.form-status { margin: 0; max-width: none; opacity: 1; font-size: 15px; }
+.form-status.ok { color: #7ff0b6; }
+.form-status.bad { color: #ff9aa0; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   .skills { grid-template-columns: 1fr; }
@@ -155,7 +173,12 @@
   .when { padding-top: 0; }
 }
 
+@media (max-width: 600px) {
+  .cf-row { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 480px) {
+  .cf-actions .btn { width: 100%; }
   .pane { padding: 16px; }
   .code { font-size: 12.5px; padding: 14px; }
   .tab { font-size: 14px; gap: 6px; padding: 12px 4px; }

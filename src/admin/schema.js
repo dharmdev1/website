@@ -14,6 +14,12 @@ export const FILES = [
   { id: 'theme', label: 'Appearance', help: 'Colors, default light or dark mode and the 3D background.' },
 ];
 
+export const BACKGROUNDS = [
+  ['none', 'None'], ['network', 'Network'], ['particles', 'Particles'], ['waves', 'Waves'], ['starfield', 'Starfield'],
+  ['knot', 'Wireframe knot'], ['galaxy', 'Galaxy'], ['matrix', 'Matrix rain'], ['terrain', 'Synthwave'],
+  ['aurora', 'Aurora'], ['cubes', 'Cube city'], ['helix', 'DNA helix'], ['robot', 'Robot'], ['space', 'Space'],
+];
+
 export const HINTS = {
   site: {
     'meta.title': { label: 'Browser tab title' },
@@ -74,6 +80,9 @@ export const HINTS = {
     'text': { textarea: true },
     'email': { label: 'Email address' },
     'links': { template: { label: '', href: 'https://' } },
+    'form': { label: 'Contact form (sends email to you)' },
+    'form.enabled': { label: 'Show the contact form' },
+    'form.endpoint': { label: 'Send address', help: 'Leave as /api/contact. The email goes to the address you set in Cloudflare (see README).' },
   },
   theme: {
     'defaultMode': { enum: [['dark', 'Dark'], ['light', 'Light'], ['system', 'Follow the visitor system']], label: 'Default mode', help: 'Visitors can still switch, and their choice is remembered.' },
@@ -87,7 +96,7 @@ export const HINTS = {
     'background': { label: '3D background' },
     'background.type': {
       label: 'Style',
-      enum: [['none', 'None (plain)'], ['network', 'Network (connected nodes)'], ['particles', 'Particles (floating dots)'], ['waves', 'Waves (dot surface)'], ['starfield', 'Starfield (flying forward)'], ['knot', 'Wireframe knot'], ['galaxy', 'Galaxy (spiral of stars)'], ['matrix', 'Matrix rain'], ['terrain', 'Synthwave terrain'], ['aurora', 'Aurora'], ['cubes', 'Cube city'], ['helix', 'DNA helix'], ['robot', 'Robot (follows your mouse)'], ['space', 'Space (planet, ring and moon)']],
+      enum: BACKGROUNDS,
     },
     'background.speed': { range: [0, 4, 0.1], label: 'Animation speed' },
     'background.density': { range: [0.2, 2.5, 0.1], label: 'Amount of objects' },

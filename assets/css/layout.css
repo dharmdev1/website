@@ -63,6 +63,10 @@
 .portrait.medium img { width: 150px; }
 .portrait.large img { width: min(260px, 60vw); }
 
+/* Admin preview only */
+.is-preview .zi-hover { outline: 2px dashed var(--dev); outline-offset: 3px; cursor: pointer; border-radius: 4px; }
+.portrait.placeholder { display: grid; place-items: center; width: 150px; aspect-ratio: 1; border-radius: 50%; background: transparent; border: 2px dashed var(--line); color: var(--muted); font: 500 13px var(--f-mono); text-align: center; padding: 12px; cursor: pointer; }
+
 /* ---------- Sections ---------- */
 .sec { padding: 84px 0; border-top: 1px solid var(--line); }
 .sec-head { display: flex; justify-content: space-between; align-items: end; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 40px; }
