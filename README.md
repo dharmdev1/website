@@ -95,6 +95,14 @@ In the admin open the **Photo** tab: upload a photo, then choose where it sits (
 
 When a visitor moves the pointer near the photo, an **x-ray brain** appears showing Code, Design, QA and AI (switch it off in the same tab). The headline words rotate (build, ship, prompt, automate) and the wallpaper tints toward the role you hover. The **AI tags** under the intro (AI-assisted dev, LLM apps, Automation, Prompt design) are edited in **Text and name**.
 
+## Vondu, the chat assistant
+
+A small chat button (bottom right) answers questions about you. It reads only the public content (intro, skills, projects, experience, contact) plus answers you add yourself. It runs entirely in the visitor's browser, with no download, no server and no API key, and it never touches anything in `admin/` or `functions/`.
+
+In the admin open **Vondu chat** to change its name, greeting, suggested questions, what it may read, and to add **your own answers**. To fine tune: when you notice a question it answers badly, add an answer with the words people use. Custom answers win over automatic ones. The "Words that mean the same" list teaches it that, for example, "qa", "testing" and "tester" are the same thing.
+
+The engine is in `src/chat/engine.js`. A small embedding model can be added there later for smarter matching without changing the chat window.
+
 ## Editing visually
 
 Open `/admin/`. Your live site fills the screen and a panel floats at the bottom. Click any text or image in the preview and the matching field opens. The tabs are Wallpaper, Text and name, Photo, Links and email, Projects, Skills, Experience, Colors and mode, Media and Settings. Press **Save** (or Ctrl+S): that makes one commit and Cloudflare redeploys the site.

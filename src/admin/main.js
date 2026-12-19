@@ -230,11 +230,12 @@ const TABS = [
   { id: 'projects', label: 'Projects', file: 'projects' },
   { id: 'skills', label: 'Skills', file: 'skills' },
   { id: 'experience', label: 'Experience', file: 'experience' },
+  { id: 'chat', label: 'Vondu chat', file: 'chat' },
   { id: 'colors', label: 'Colors and mode', file: 'theme' },
   { id: 'media', label: 'Media' },
   { id: 'settings', label: 'Settings' },
 ];
-const tabForFile = { site: 'text', contact: 'links', theme: 'colors', projects: 'projects', skills: 'skills', experience: 'experience' };
+const tabForFile = { chat: 'chat', site: 'text', contact: 'links', theme: 'colors', projects: 'projects', skills: 'skills', experience: 'experience' };
 const tabMeta = (id) => TABS.find((t) => t.id === id);
 
 function renderShell() {
@@ -368,6 +369,7 @@ function refreshStatus() {
   mark('text', has('site'));
   mark('photo', has('site') && JSON.stringify(state.files.site.draft.hero?.photo) !== JSON.stringify(JSON.parse(state.files.site.orig).hero?.photo));
   mark('links', has('contact'));
+  mark('chat', has('chat'));
   mark('projects', has('projects'));
   mark('skills', has('skills'));
   mark('experience', has('experience'));

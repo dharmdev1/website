@@ -5,6 +5,7 @@ import { applyPalette, resolveMode, setMode } from './core/theme.js';
 import { SECTIONS } from './sections/index.js';
 import { renderNav } from './sections/nav.js';
 import { renderFooter } from './sections/footer.js';
+import { mountChat } from './chat/chat.js';
 import { createBackground } from './background/manager.js';
 
 const isPreview = new URLSearchParams(location.search).has('preview');
@@ -48,6 +49,7 @@ function mount(data) {
   window.scrollTo(0, y);
 
   const ph = photoConfig(data.site?.hero?.photo);
+  mountChat(data);
   background.update(theme.background, {
     enabled: ph.enabled, in3d: ph.in3d, src: ph.image ? imgSrc(ph.image) : '',
     zoom: ph.zoom, offsetX: ph.offsetX, offsetY: ph.offsetY,

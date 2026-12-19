@@ -1,0 +1,58 @@
+{
+  "enabled": true,
+  "name": "Vondu",
+  "greeting": "Hi, I am Vondu, a small assistant on this site. Ask me about Dharm's work, skills or experience.",
+  "placeholder": "Ask about my work…",
+  "privacyNote": "Answers come only from this website's public content. Nothing you type leaves your browser.",
+  "fallback": "I don't have that on this website. The contact form is the best way to ask Dharm directly.",
+  "suggestions": [
+    "What has he built?",
+    "Does he do QA?",
+    "Does he work with AI?",
+    "How can I contact him?"
+  ],
+  "contactButton": {
+    "enabled": true,
+    "label": "Contact me",
+    "href": "#contact"
+  },
+  "sources": {
+    "intro": true,
+    "projects": true,
+    "skills": true,
+    "experience": true,
+    "contact": true
+  },
+  "maxResults": 2,
+  "answers": [
+    {
+      "title": "AI",
+      "keywords": "ai llm prompt prompts automation agent gpt model machine learning copilot",
+      "answer": "Dharm builds with AI: AI-assisted development, LLM apps, automation and prompt design.",
+      "linkLabel": "See projects",
+      "href": "#work"
+    },
+    {
+      "title": "Hiring and availability",
+      "keywords": "hire hiring available availability freelance rate price cost book call meeting",
+      "answer": "For availability, rates or a call, send a message through the contact form. Dharm usually replies within a day.",
+      "linkLabel": "Open contact",
+      "href": "#contact"
+    },
+    {
+      "title": "Where he has worked",
+      "keywords": "worked working employer company companies career job jobs history roles",
+      "answer": "Dharm has worked as a developer, designer and QA engineer. The experience section lists each role.",
+      "linkLabel": "See experience",
+      "href": "#experience"
+    }
+  ],
+  "synonyms": [
+    "qa, testing, tester, test, quality, bug, bugs",
+    "developer, dev, engineer, programmer, coding, code, programming, full-stack, fullstack",
+    "designer, design, ui, ux, interface, figma, product design",
+    "project, projects, work, built, made, portfolio, case study",
+    "contact, email, reach, message, hire, talk",
+    "experience, career, job, background, history, worked"
+  ]
+}
